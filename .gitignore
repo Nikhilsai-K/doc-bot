@@ -1,0 +1,51 @@
+# deps
+node_modules/
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# builds
+dist/
+build/
+.next/
+out/
+*.zip
+
+# env
+.env
+.env.local
+.env.*.local
+.doppler.env
+
+# logs
+*.log
+logs/
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# test
+coverage/
+.coverage
+htmlcov/
+playwright-report/
+test-results/
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+
+# misc
+tmp/
+*.sqlite
+apps/web/tsconfig.tsbuildinfo
+.next/

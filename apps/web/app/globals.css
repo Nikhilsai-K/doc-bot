@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  font-family:
+    'Inter', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans KR', system-ui, sans-serif;
+  background: #ffffff;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+[dir='rtl'] {
+  text-align: right;
+}

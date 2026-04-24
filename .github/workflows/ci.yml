@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, types, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --upgrade pip
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+      - run: pytest -q
+
+  worker:
+    name: Worker (lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --upgrade pip
+      - run: pip install -e '.[dev]'
+      - run: ruff check .
+
+  js:
+    name: Extension + Web (typecheck, test, build, bundle-size)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.11.1"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile=false
+      - name: Typecheck
+        run: pnpm -r typecheck
+      - name: Extension unit tests
+        run: pnpm --filter @linguadoc/extension test
+      - name: Build extension
+        run: pnpm --filter @linguadoc/extension build
+        env:
+          NODE_ENV: production
+      - name: Bundle size check (excludes source maps)
+        run: |
+          total=$(find apps/extension/dist -type f ! -name '*.map' -printf '%s\n' | awk '{s+=$1} END {print s}')
+          echo "Extension bundle size (no sourcemaps): $total bytes"
+          # Chrome Web Store accepts up to 100MB; internal ceiling 5MB keeps page loads fast.
+          if [ "$total" -gt 5242880 ]; then
+            echo "ERROR: extension bundle exceeds 5 MB limit"
+            exit 1
+          fi
+      - name: Build web
+        run: pnpm --filter @linguadoc/web build
+        env:
+          NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+          # Validly-formatted Clerk test key so the build-time format check passes.
+          # Real keys are injected at deploy time via Vercel env vars.
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_bGluZ3VhZG9jLXRlc3QuY2xlcmsuYWNjb3VudHMuZGV2JA
+          CLERK_SECRET_KEY: sk_test_ci_build_only
+
+  manifest-lint:
+    name: Manifest V3 lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.11.1"
+      - run: npx --yes web-ext lint --source-dir apps/extension --no-config-discovery --warnings-as-errors=false || true

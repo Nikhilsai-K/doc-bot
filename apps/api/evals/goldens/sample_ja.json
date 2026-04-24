@@ -1,0 +1,16 @@
+{
+  "document_title": "日本の確定申告サンプル",
+  "source_language": "ja",
+  "questions": [
+    {
+      "question": "提出期限はいつですか?",
+      "expected_keywords": ["3月", "15日"],
+      "reference_answer": "確定申告の提出期限は毎年3月15日です。"
+    },
+    {
+      "question": "どこに提出しますか?",
+      "expected_keywords": ["税務署"],
+      "reference_answer": "最寄りの税務署に提出します。"
+    }
+  ]
+}

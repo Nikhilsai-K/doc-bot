@@ -1,0 +1,28 @@
+{
+  "name": "linguadoc",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LinguaDoc — multilingual document chat extension (Chromium MV3) + backend + dashboard",
+  "packageManager": "pnpm@9.12.0",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "dev:extension": "pnpm --filter @linguadoc/extension dev",
+    "dev:web": "pnpm --filter @linguadoc/web dev",
+    "build": "pnpm -r build",
+    "build:extension": "pnpm --filter @linguadoc/extension build",
+    "build:web": "pnpm --filter @linguadoc/web build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\" --ignore-path .gitignore",
+    "compose:up": "docker compose -f docker-compose.dev.yml up -d",
+    "compose:down": "docker compose -f docker-compose.dev.yml down"
+  },
+  "devDependencies": {
+    "prettier": "3.3.3",
+    "prettier-plugin-tailwindcss": "0.6.8",
+    "typescript": "5.6.3"
+  }
+}
