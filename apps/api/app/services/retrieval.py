@@ -31,11 +31,6 @@ async def _bm25_search(
     db: AsyncSession, document_id: UUID, query: str, top_k: int
 ) -> list[tuple[UUID, float]]:
     """Postgres websearch_to_tsquery on text_tsv."""
-    sql = select(
-        DocumentChunk.id,
-        # ts_rank for a rough BM25-ish score; normalized 0..1-ish.
-    ).where(DocumentChunk.document_id == document_id)
-    # Build a raw expression for the ts_rank score + where clause.
     from sqlalchemy import func, literal, text
 
     tsq = func.websearch_to_tsquery("simple", literal(query))
@@ -45,8 +40,8 @@ async def _bm25_search(
         .where(text("text_tsv @@ websearch_to_tsquery('simple', :q)"))
         .order_by(text("rank DESC"))
         .limit(top_k)
+        .params(q=query)
     )
-    stmt = stmt.params(q=query)
     result = await db.execute(stmt)
     return [(row[0], float(row[1])) for row in result.all()]
 

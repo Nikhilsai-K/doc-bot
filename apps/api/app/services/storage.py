@@ -5,6 +5,7 @@ Ephemeral documents never hit S3.
 
 from __future__ import annotations
 
+import contextlib
 from functools import lru_cache
 from uuid import UUID
 
@@ -46,11 +47,9 @@ def put_document_bytes(user_id: UUID, document_id: UUID, data: bytes, ext: str) 
 
 def delete_document_key(key: str) -> None:
     settings = get_settings()
-    try:
-        get_s3().delete_object(Bucket=settings.s3_bucket, Key=key)
-    except Exception:
+    with contextlib.suppress(Exception):
         # Best effort; the Celery cleanup task will retry.
-        pass
+        get_s3().delete_object(Bucket=settings.s3_bucket, Key=key)
 
 
 def presign_download(key: str, expires: int = 300) -> str:

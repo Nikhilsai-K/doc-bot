@@ -10,7 +10,7 @@ import asyncio
 import base64
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from celery.utils.log import get_task_logger
@@ -46,6 +46,8 @@ def process_uploaded_file(
 ) -> dict:
     from uuid import UUID
 
+    from sqlalchemy import update
+
     from app.db import db_session
     from app.logging_setup import configure_logging
     from app.models import Document
@@ -53,7 +55,6 @@ def process_uploaded_file(
     from app.services.ingestion import run_ingestion
     from app.services.ocr import run_ocr_on_pdf_bytes
     from app.services.storage import get_s3
-    from sqlalchemy import update
 
     configure_logging(os.getenv("LOG_LEVEL", "INFO"))
 
@@ -105,16 +106,17 @@ def process_uploaded_file(
 def purge_ephemeral_documents() -> dict:
     from uuid import UUID
 
+    from sqlalchemy import select
+
     from app.db import db_session
     from app.models import Document
     from app.services import qdrant_client as qd
     from app.services.storage import delete_document_key
-    from sqlalchemy import select
 
     async def _do() -> dict:
         deleted = 0
         async with db_session() as db:
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             stmt = (
                 select(Document)
                 .where(Document.is_saved == False)  # noqa: E712

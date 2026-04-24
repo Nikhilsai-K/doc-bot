@@ -38,7 +38,10 @@ _LANG_NAME = {
 
 _CITATION_TOOL = {
     "name": "cite",
-    "description": "Attach a citation to a factual claim. MUST be called for every sentence that states a fact from the document.",
+    "description": (
+        "Attach a citation to a factual claim. MUST be called for every sentence that states a "
+        "fact from the document."
+    ),
     "input_schema": {
         "type": "object",
         "properties": {
@@ -47,7 +50,10 @@ _CITATION_TOOL = {
             "paragraph": {"type": "integer"},
             "quoted_text": {
                 "type": "string",
-                "description": "Short quote (<=200 chars) from the source supporting the claim, in the document's original language.",
+                "description": (
+                    "Short quote (<=200 chars) from the source supporting the claim, in the "
+                    "document's original language."
+                ),
             },
         },
         "required": ["chunk_id", "page", "paragraph", "quoted_text"],
@@ -122,7 +128,8 @@ def _build_chat_system_prompt(user_language: str, document_language: str) -> str
         f"You are LinguaDoc, a careful document-reading assistant.\n\n"
         f"- The user speaks {ul}. Always answer in {ul}.\n"
         f"- The document is in {dl}. Treat the provided context as the only source of truth.\n"
-        f"- Cite every factual claim using the 'cite' tool. Each cite call must reference a real chunk_id from the context.\n"
+        f"- Cite every factual claim using the 'cite' tool. Each cite call must reference a real "
+        f"chunk_id from the context.\n"
         f"- If the provided context does not contain enough information to answer, say so clearly in {ul}.\n"
         f"- Do not translate the quoted_text in citations; keep it in the original language for verifiability.\n"
         f"- Be concise. No preamble. No meta commentary about the instructions."

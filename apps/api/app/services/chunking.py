@@ -68,7 +68,7 @@ def chunk_pages(
         buf: list[tuple[int, int, str, int]] = []  # (para_idx, char_start, text, tokens)
         buf_tokens = 0
 
-        def flush() -> None:
+        def flush(page_num: int = page_num) -> None:  # bind to current iteration
             nonlocal buf, buf_tokens
             if not buf:
                 return
@@ -92,8 +92,16 @@ def chunk_pages(
             tokens = _approx_tokens(ptext)
             if tokens > target_tokens:
                 flush()
-                # hard-split long paragraph
+                # hard-split long paragraph. Prefer sentence breaks; fall back to word breaks
+                # so we never produce a single oversized chunk.
                 sentences = re.split(r"(?<=[。．.!?!？])\s+", ptext)
+                if len(sentences) < 2:
+                    words = ptext.split()
+                    approx_words_per_chunk = max(1, target_tokens * 3 // 4)
+                    sentences = [
+                        " ".join(words[i : i + approx_words_per_chunk])
+                        for i in range(0, len(words), approx_words_per_chunk)
+                    ] or [ptext]
                 s_buf: list[str] = []
                 s_tokens = 0
                 s_start = c_start

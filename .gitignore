@@ -47,3 +47,5 @@ test-results/
 # misc
 tmp/
 *.sqlite
+apps/web/tsconfig.tsbuildinfo
+.next/

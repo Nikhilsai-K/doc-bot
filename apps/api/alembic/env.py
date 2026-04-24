@@ -5,11 +5,11 @@ from __future__ import annotations
 import os
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app.db import Base  # noqa: F401
+from alembic import context
 from app import models  # noqa: F401  -- import all models so metadata is populated
+from app.db import Base  # noqa: F401
 
 config = context.config
 if config.config_file_name:

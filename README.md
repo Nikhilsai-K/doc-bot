@@ -12,7 +12,7 @@ This monorepo contains:
 | `apps/web`             | Next.js 15 landing + dashboard + legal pages                                  |
 | `packages/shared-types`| TypeScript types shared between extension and web                             |
 | `infra/terraform`      | AWS + Cloudflare provisioning                                                 |
-| `.github/workflows`    | CI (lint / typecheck / test / bundle-size) + deploy (Fly.io + Vercel)         |
+| `.github/workflows`    | CI (lint / typecheck / test / <5 MB bundle) + deploy (Fly.io + Vercel)        |
 
 ## Quickstart (local dev)
 

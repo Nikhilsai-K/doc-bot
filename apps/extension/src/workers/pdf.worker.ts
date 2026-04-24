@@ -6,7 +6,6 @@
  * dynamic worker loading from cross-origin URLs.
  */
 
-// @ts-expect-error -- pdfjs-dist ships types but the worker-friendly build has no bundled d.ts
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 // The legacy build does not need a separate worker; disable it explicitly.
@@ -54,7 +53,7 @@ self.onmessage = async (e: MessageEvent<ExtractRequest>) => {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
       const text = content.items
-        .map((it: { str?: string }) => it.str ?? '')
+        .map((it: unknown) => (it as { str?: string }).str ?? '')
         .join(' ')
         .replace(/[ \t]+\n/g, '\n')
         .trim();

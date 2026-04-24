@@ -109,6 +109,6 @@ LinguaDoc has a single purpose: letting you chat, in your language, with the doc
 - [ ] `hello@linguadoc.app` mailbox active.
 - [ ] No debug endpoints in the production bundle (`docs_url=None` when `ENVIRONMENT=production` ✓).
 - [ ] No sample keys in the shipped extension (`.env.production` uses real keys at build time; `.env.example` stays out of `dist/`).
-- [ ] Extension zip <2 MB (enforced in CI).
+- [ ] Extension dist <5 MB excluding source maps (enforced in CI). Chrome Web Store accepts up to 100 MB but small bundles load faster.
 - [ ] Tested on Chrome, Edge, Brave with at least one text PDF and one scanned PDF.
 - [ ] `web-ext lint` produces zero errors on `apps/extension/dist`.

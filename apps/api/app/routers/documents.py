@@ -3,12 +3,8 @@
 from __future__ import annotations
 
 import base64
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
-
-
-def _b64(data: bytes) -> str:
-    return base64.b64encode(data).decode("ascii")
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from sqlalchemy import select, update
@@ -28,6 +24,10 @@ from ..services.storage import delete_document_key, put_document_bytes
 
 router = APIRouter(prefix="/v1/documents", tags=["documents"])
 log = get_logger(__name__)
+
+
+def _b64(data: bytes) -> str:
+    return base64.b64encode(data).decode("ascii")
 
 
 def _client_ip(request: Request) -> str:
@@ -51,7 +51,7 @@ async def ingest(
     save = body.save_to_library and user.plan in ("pro", "teams")
     purge_after = None
     if not save:
-        purge_after = datetime.now(timezone.utc) + timedelta(seconds=settings.ephemeral_retention_seconds)
+        purge_after = datetime.now(UTC) + timedelta(seconds=settings.ephemeral_retention_seconds)
 
     doc = Document(
         id=uuid4(),
@@ -80,7 +80,10 @@ async def ingest(
             status.HTTP_400_BAD_REQUEST,
             detail={
                 "code": "missing_content",
-                "message": "No client_text_pages provided. Scanned PDFs must be uploaded via /v1/documents/ingest-file.",
+                "message": (
+                    "No client_text_pages provided. Scanned PDFs must be uploaded via "
+                    "/v1/documents/ingest-file."
+                ),
             },
         )
 
@@ -133,7 +136,7 @@ async def ingest_file(
     purge_after = (
         None
         if save
-        else datetime.now(timezone.utc) + timedelta(seconds=settings.ephemeral_retention_seconds)
+        else datetime.now(UTC) + timedelta(seconds=settings.ephemeral_retention_seconds)
     )
 
     doc = Document(
@@ -189,7 +192,7 @@ async def get_document(
     await db.execute(
         update(Document)
         .where(Document.id == document_id)
-        .values(last_accessed_at=datetime.now(timezone.utc))
+        .values(last_accessed_at=datetime.now(UTC))
     )
     return DocumentResponse.model_validate(doc)
 

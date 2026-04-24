@@ -28,7 +28,7 @@ _ISO_TO_APP = {
 
 
 @lru_cache(maxsize=1)
-def _detector() -> "LanguageDetectorBuilder":
+def _detector() -> LanguageDetectorBuilder:
     langs = [
         Language.ENGLISH,
         Language.JAPANESE,

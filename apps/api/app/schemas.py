@@ -8,7 +8,6 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-
 SupportedLanguage = Literal[
     "en", "ja", "ko", "zh", "es", "fr", "de", "hi", "ar", "pt", "it", "ru", "vi", "th", "id"
 ]
