@@ -1,0 +1,19 @@
+{
+  "name": "@linguadoc/shared-types",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit",
+    "lint": "echo skip",
+    "test": "echo skip"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3"
+  }
+}

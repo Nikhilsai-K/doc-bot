@@ -1,0 +1,19 @@
+app = "linguadoc-worker"
+primary_region = "nrt"
+kill_signal = "SIGTERM"
+kill_timeout = "60s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ENVIRONMENT = "production"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 2
+  memory_mb = 2048
+
+[processes]
+  worker = "celery -A app.celery_app.celery_app worker --loglevel=info --concurrency=4"
+  beat   = "celery -A app.celery_app.celery_app beat --loglevel=info"

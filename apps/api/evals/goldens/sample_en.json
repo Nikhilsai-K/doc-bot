@@ -1,0 +1,16 @@
+{
+  "document_title": "Sample English tax instructions",
+  "source_language": "en",
+  "questions": [
+    {
+      "question": "What is the filing deadline?",
+      "expected_keywords": ["april", "15"],
+      "reference_answer": "The filing deadline is April 15 of the following year."
+    },
+    {
+      "question": "Where do I send my return?",
+      "expected_keywords": ["mail", "address"],
+      "reference_answer": "Mail your return to the address listed on page 3."
+    }
+  ]
+}
